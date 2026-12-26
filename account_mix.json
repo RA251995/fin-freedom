@@ -9,8 +9,8 @@
   "GOLDBEES.NS": 0
  },
  "peak": 100000.0,
- "order": "SET MIX",
- "off": null,
+ "order": null,
+ "off": "you pressed the stop switch",
  "year": null,
  "last_date": "2026-12-24",
  "last_close": {
