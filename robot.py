@@ -54,13 +54,13 @@ def fetch_prices(symbol, now=None):
 def repair_splits(bars):
     """Fix short stretches where the source forgot to adjust for a share split.
 
-    Such a stretch shows the price suddenly at 1/2, 1/5 or 1/10 of its level (or
-    2, 5 or 10 times it), then back to normal within five days.
+    Such a stretch shows the price suddenly at 1/2, 1/5, 1/10 or 1/100 of its level (or
+    2, 5, 10 or 100 times it), then back to normal within five days.
     """
     bars, fixed, i = [dict(b) for b in bars], [], 1
     while i < len(bars):
         before = bars[i - 1]["close"]
-        for k in (2, 5, 10, 1 / 2, 1 / 5, 1 / 10):
+        for k in (2, 5, 10, 100, 1 / 2, 1 / 5, 1 / 10, 1 / 100):
             if abs(bars[i]["close"] * k / before - 1) > 0.12:
                 continue
             back = next((j for j in range(i + 1, min(i + 6, len(bars)))
