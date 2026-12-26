@@ -5,5 +5,6 @@
 - Run `python3 test_robot.py` after changes. `python3 research.py` repeats the settings choice and the historical test.
 - Choose settings only on prices up to 2018-12-31. 2019 onward is held back for scoring.
 - Use closing prices only: Yahoo's open, high and low for NIFTYBEES.NS are unreliable.
-- `account.json` is the running pretend account. Do not reset it.
+- `strategy` in settings.json picks `yearly_mix` (current, account_mix.json) or `fifty_day` (account.json). Do not reset either account.
+- `strategies.py` compares monthly strategies. Its rules and pass mark were fixed before running.
 - Prices come from query1.finance.yahoo.com, which the cloud environment must allow.

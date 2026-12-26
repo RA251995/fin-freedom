@@ -2,7 +2,22 @@
 
 This robot trades with **pretend money only**. It cannot log in to a broker or place a real order.
 
-## How it behaved on past prices
+## What it does now: the yearly mix
+
+1. It keeps 50% of the pot in a Nifty 50 fund (NIFTYBEES), 25% in a gold fund (GOLDBEES) and 25% in cash. The cash is assumed to earn 4% a year.
+2. Each January it resets the pot to those shares. Differences under 2% of the pot are left alone.
+3. **Overall loss limit:** if the pot falls 25% from its highest value, it sells everything and switches off until you turn it back on. The mix has no stop-loss on each fund.
+4. **Stop switch:** you can stop it at any time, and it sells at the next market close.
+
+It decides after the market closes and trades at the next day's close, so a sudden fall can cost more than the limit.
+
+The 25% limit is a guess, set after seeing the past results. With the old 15% limit, the robot would have sold in the March 2020 crash and stayed out: 3.3% a year instead of 12.1% (before income tax).
+
+**To go back to the old rule,** open settings.json and change `"yearly_mix"` to `"fifty_day"`. Each strategy has its own pretend account: account_mix.json and account.json.
+
+The results for the mix are under "Second round" near the end. The next sections describe the old 50-day rule, except "How to run it", which covers both.
+
+## The old 50-day rule: how it behaved
 
 The robot's settings were chosen using prices up to the end of 2018. The results below are for January 2019 to 24 December 2026, which was kept aside. Trading charges and a small allowance for getting a worse price are included. Income tax on gains is not.
 
@@ -18,7 +33,7 @@ The same rules on the BSE Sensex gave the robot 1.7% a year, against 8.6% for ho
 
 Past results do not promise future profit. Most trading robots do not beat the market. Do not use this one with real money.
 
-## How it works
+## The old 50-day rule: how it works
 
 1. **What it trades:** NIFTYBEES, a fund on the NSE that follows India's 50 biggest companies.
 2. **When it buys:** when the price closes above its average of the last 50 trading days.
@@ -36,7 +51,7 @@ It decides after the market closes and trades at the next day's closing price. A
 2. Unzip the whole folder.
 3. After 4 pm India time, double-click **1 Run robot**. It shows the pretend account and what the robot will do next. If you miss days, it catches up next time.
 4. Double-click **2 STOP robot** to stop it, and **3 Turn robot back on** to restart it.
-5. **4 Test on past prices** repeats the NSE test above.
+5. **4 Test on past prices** tests the chosen strategy on past prices.
 
 On a Mac, open Terminal in the folder and type `python3 robot.py run`. You can replace `run` with `stop`, `resume` or `backtest`.
 
@@ -52,7 +67,7 @@ On a Mac, open Terminal in the folder and type `python3 robot.py run`. You can r
 | Broker's commission | none, as at Zerodha for delivery trades |
 | Interest on unused cash | none |
 
-If you change the fund, first move account.json out of the folder. Charges are set for a share fund (ETF), so ordinary shares would need a higher tax rate.
+If you change the funds, first move that strategy's account file out of the folder. Charges are set for a share fund (ETF), so ordinary shares would need a higher tax rate.
 
 ## Things to know about the test
 

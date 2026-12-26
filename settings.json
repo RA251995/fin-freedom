@@ -1,4 +1,10 @@
 {
+  "strategy": "yearly_mix",
+
+  "mix_percent": {"NIFTYBEES.NS": 50, "GOLDBEES.NS": 25},
+  "mix_loss_limit_percent": 25,
+  "mix_cash_interest_yearly_percent": 4,
+
   "symbol": "NIFTYBEES.NS",
   "symbol_plain_name": "Nippon India Nifty 50 ETF on the NSE (one share is a small slice of India's 50 biggest companies)",
   "starting_money_rupees": 100000,

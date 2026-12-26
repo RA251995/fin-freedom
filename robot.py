@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 """Practice trading robot. SIMULATED MONEY ONLY.
 
-It reads public prices and keeps a pretend account in account.json. It has no
-code for logging in to a broker or placing a real order.
+Two strategies, chosen by "strategy" in settings.json:
+    yearly_mix    fixed shares of a Nifty 50 fund, a gold fund and cash, reset yearly
+    fifty_day     in the Nifty 50 fund only while it is above its 50-day average
+
+It reads public prices and keeps a pretend account in a file. It has no code for logging in to a broker or placing a real order.
 
     python robot.py run        update the pretend account with the newest prices
     python robot.py stop       STOP SWITCH: sell everything, make no new trades
@@ -17,7 +20,8 @@ import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SETTINGS = os.path.join(HERE, "settings.json")
-ACCOUNT = os.path.join(HERE, "account.json")
+ACCOUNT = os.path.join(HERE, "account.json")          # the 50-day rule
+MIX_ACCOUNT = os.path.join(HERE, "account_mix.json")  # the yearly mix
 IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
 TYPICAL_DAYS = 20  # days used to measure how far the price normally moves in a day
 
@@ -252,10 +256,10 @@ def load(path):
         return json.load(f)
 
 
-def save(acc):
-    with open(ACCOUNT + ".tmp", "w", encoding="utf-8") as f:
+def save(acc, path=ACCOUNT):
+    with open(path + ".tmp", "w", encoding="utf-8") as f:
         json.dump(acc, f, indent=1)
-    os.replace(ACCOUNT + ".tmp", ACCOUNT)
+    os.replace(path + ".tmp", path)
 
 
 def catch_up(acc, bars, s):
@@ -301,12 +305,153 @@ def report(acc, s):
               % (t["date"], t["side"], t["shares"], t["price"], t["charges"], t["why"]))
 
 
+# ---------------------------------------------------------------- the yearly mix
+def new_mix_account(s):
+    money = float(s["starting_money_rupees"])
+    return {"funds": s["mix_percent"], "cash": money, "held": {f: 0 for f in s["mix_percent"]},
+            "peak": money, "order": None, "off": None, "year": None, "last_date": None,
+            "last_close": {}, "trades": [], "history": []}
+
+
+def fetch_mix(s):
+    """Closing prices by day, for days on which every fund has a price."""
+    funds = {f: {b["date"]: b["close"] for b in fetch_prices(f)} for f in s["mix_percent"]}
+    return [(d, {f: p[d] for f, p in funds.items()})
+            for d in sorted(set.intersection(*(set(p) for p in funds.values())))]
+
+
+def mix_worth(acc, closes):
+    return acc["cash"] + sum(n * closes[f] for f, n in acc["held"].items())
+
+
+def mix_trade(acc, target, closes, date, why, s):
+    total = mix_worth(acc, closes)
+    slip = s["slippage_percent"] / 100
+    change = {f: int(total * 0.995 * target.get(f, 0) / 100 / closes[f]) - n for f, n in acc["held"].items()}
+    for f in sorted(change, key=change.get):  # sales first, to free the money
+        n = change[f]
+        if not n or (target.get(f, 0) and abs(n) * closes[f] < 0.02 * total):
+            continue  # skip adjustments under 2% of the pot
+        side = "BUY" if n > 0 else "SELL"
+        price = closes[f] * (1 + slip if n > 0 else 1 - slip)
+        fee = charges(abs(n) * price, side, s)
+        acc["cash"] -= n * price + fee
+        acc["held"][f] += n
+        acc["trades"].append({"date": date, "side": side, "fund": f, "shares": abs(n),
+                              "price": price, "charges": fee, "why": why})
+
+
+def mix_day(acc, date, closes, s):
+    """Live through one day. Decisions at one close are carried out at the next close."""
+    if acc["last_date"]:
+        days = (dt.date.fromisoformat(date) - dt.date.fromisoformat(acc["last_date"])).days
+        acc["cash"] *= (1 + s["mix_cash_interest_yearly_percent"] / 100) ** (days / 365.25)
+    order, acc["order"] = acc["order"], None
+    if order == "SELL ALL":
+        mix_trade(acc, {}, closes, date, acc["off"] or "sell everything", s)
+    elif order == "SET MIX" and not acc["off"]:
+        mix_trade(acc, s["mix_percent"], closes, date, "yearly reset" if any(acc["held"].values()) else "first purchase", s)
+        acc["year"] = date[:4]
+    now_worth = mix_worth(acc, closes)
+    acc["peak"] = max(acc["peak"], now_worth)
+    if not acc["off"] and now_worth <= acc["peak"] * (1 - s["mix_loss_limit_percent"] / 100):
+        acc["off"] = "overall loss limit reached on " + date
+    if acc["off"]:
+        acc["order"] = "SELL ALL" if any(acc["held"].values()) else None
+    elif acc["year"] != date[:4]:
+        acc["order"] = "SET MIX"
+    acc["history"].append([date, round(now_worth, 2)])
+    acc["last_date"], acc["last_close"] = date, dict(closes)
+
+
+def mix_catch_up(acc, days, s):
+    first = len(days) - 1
+    if acc["last_date"]:
+        first = next((i for i, d in enumerate(days) if d[0] > acc["last_date"]), len(days))
+    for (_, a), (date, b) in zip(days[max(first - 1, 0):], days[max(first, 1):]):
+        for f in b:
+            if abs(b[f] / a[f] - 1) > 0.20:
+                raise ValueError("%s moved more than 20%% in a day on %s, please check it" % (f, date))
+    same = dict(days).get(acc["last_date"])
+    for f, n in acc["held"].items():
+        if same and n and abs(same[f] / acc["last_close"][f] - 1) > 0.05:  # a share split rescaled the past
+            acc["held"][f] = round(n * acc["last_close"][f] / same[f])
+    for date, closes in days[first:]:
+        mix_day(acc, date, closes, s)
+
+
+def mix_report(acc, s):
+    value = acc["history"][-1][1] if acc["history"] else acc["cash"]
+    print("PRETEND ACCOUNT, no real money. Strategy: yearly mix")
+    print("  Prices up to:    ", acc["last_date"])
+    print("  Worth:            Rs %s (%+.2f%% since the start)"
+          % (format(round(value), ","), (value / s["starting_money_rupees"] - 1) * 100))
+    print("  Cash:             Rs %s" % format(round(acc["cash"]), ","))
+    for f, n in acc["held"].items():
+        print("  Holding:          %d of %s (target %s%% of the pot)" % (n, f, s["mix_percent"].get(f, 0)))
+    step = {"SET MIX": "buy or adjust to the target mix at the next market close",
+            "SELL ALL": "sell everything at the next market close"}
+    print("  Next step:        %s" % step.get(acc["order"], "nothing to do"))
+    print("  Robot is:         %s" % ("OFF, " + acc["off"] if acc["off"] else "ON"))
+    for t in acc["trades"][-6:]:
+        print("   %s %s %d %s at Rs %.2f, charges Rs %.2f, %s"
+              % (t["date"], t["side"], t["shares"], t["fund"], t["price"], t["charges"], t["why"]))
+
+
+def mix_simulate(days, s, start, end):
+    acc = new_mix_account(s)
+    for date, closes in days:
+        if start <= date <= end:
+            mix_day(acc, date, closes, s)
+    return acc
+
+
+def mix_main(command, s):
+    if command == "backtest":
+        days = fetch_mix(s)
+        acc = mix_simulate(days, s, s["test_on_past_from"], "9999")
+        print("Yearly mix, %s to %s, charges and slippage included, income tax not" % (acc["history"][0][0], acc["last_date"]))
+        describe("Robot", score(acc["history"], s["starting_money_rupees"]))
+        nifty = [{"date": d, "close": c["NIFTYBEES.NS"]} for d, c in days if "NIFTYBEES.NS" in c and d >= s["test_on_past_from"]]
+        if nifty:
+            describe("Buy and hold", score(buy_and_hold(nifty, range(len(nifty)), s), s["starting_money_rupees"]))
+        print("  %d trades. %s" % (len(acc["trades"]), acc["off"] or "The loss limit was not reached."))
+        print("Past results do not promise future profit. Most trading robots do not beat the market.")
+        return 0
+    acc = load(MIX_ACCOUNT) if os.path.exists(MIX_ACCOUNT) else new_mix_account(s)
+    if set(acc["funds"]) != set(s["mix_percent"]):
+        print("settings.json now names different funds. Move account_mix.json away to start a new pretend account.")
+        return 1
+    problem = None
+    try:
+        mix_catch_up(acc, fetch_mix(s), s)
+    except Exception as error:  # the stop switch must work even when prices do not
+        problem = error
+    if command == "stop":
+        acc["off"] = "you pressed the stop switch"
+        acc["order"] = "SELL ALL" if any(acc["held"].values()) else None
+    elif command == "resume":
+        acc["off"], acc["order"] = None, "SET MIX"
+        acc["peak"] = acc["history"][-1][1] if acc["history"] else acc["cash"]
+    save(acc, MIX_ACCOUNT)
+    mix_report(acc, s)
+    if problem:
+        print("Could not get new prices, so nothing was traded:", problem)
+        return 1
+    return 0
+
+
 def main(argv):
     command = argv[1] if len(argv) > 1 else "run"
     if command not in ("run", "stop", "resume", "backtest"):
         print(__doc__)
         return 2
     s = load(SETTINGS)
+    if s["strategy"] == "yearly_mix":
+        return mix_main(command, s)
+    if s["strategy"] != "fifty_day":
+        print('"strategy" in settings.json must be yearly_mix or fifty_day')
+        return 2
     if command == "backtest":
         backtest(s)
         return 0

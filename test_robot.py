@@ -75,4 +75,35 @@ class T(unittest.TestCase):
         b = walk(900, 2); a = r.new_account(S); a["off"] = "x"
         for i in range(len(b)): r.one_day(a, b, i, S)
         self.assertEqual(a["trades"], [])
+
+def mix_days(n, nifty, gold):
+    start = dt.date(2020, 6, 1)
+    return [((start + dt.timedelta(k)).isoformat(), {"NIFTYBEES.NS": nifty(k), "GOLDBEES.NS": gold(k)}) for k in range(n)]
+
+class Mix(unittest.TestCase):
+    def test_buys_target_next_day_then_resets_each_year(self):
+        days = mix_days(500, lambda k: 100 + k * .2, lambda k: 40.)
+        a = r.mix_simulate(days, S, "0", "9")
+        self.assertEqual({t["date"] for t in a["trades"]}, {"2020-06-02", "2021-01-02"})
+        self.assertEqual([t["side"] for t in a["trades"][2:]], ["SELL", "BUY"])
+        b = r.mix_simulate(days[:2], S, "0", "9")
+        self.assertAlmostEqual(b["held"]["NIFTYBEES.NS"] * days[1][1]["NIFTYBEES.NS"], 50000, delta=500)
+        self.assertGreater(b["cash"], 24000)
+    def test_loss_limit_sells_once_and_stays_off(self):
+        days = mix_days(900, lambda k: 100. if k < 100 else 40., lambda k: 40.)
+        a = r.mix_simulate(days, S, "0", "9")
+        self.assertIn("loss limit", a["off"]); self.assertEqual(set(a["held"].values()), {0})
+        self.assertEqual(len(a["trades"]), 4)
+    def test_day_by_day_equals_catch_up_and_split_keeps_value(self):
+        days = mix_days(300, lambda k: 100 + k * .1, lambda k: 40.)
+        one, two = r.new_mix_account(S), r.new_mix_account(S)
+        for n in range(50, 301): r.mix_catch_up(one, days[:n], S)
+        r.mix_catch_up(two, days[:50], S); r.mix_catch_up(two, days, S)
+        self.assertEqual(one, two)
+        w = r.mix_worth(one, days[-1][1])
+        split = [(d, dict(c, **{"NIFTYBEES.NS": c["NIFTYBEES.NS"] / 10})) for d, c in days]
+        split.append(("2021-12-01", dict(split[-1][1])))
+        r.mix_catch_up(one, split, dict(S, mix_cash_interest_yearly_percent=0))
+        self.assertAlmostEqual(one["history"][-1][1], w, delta=w * .001)
+
 unittest.main()

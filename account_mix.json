@@ -1,0 +1,27 @@
+{
+ "funds": {
+  "NIFTYBEES.NS": 50,
+  "GOLDBEES.NS": 25
+ },
+ "cash": 100000.0,
+ "held": {
+  "NIFTYBEES.NS": 0,
+  "GOLDBEES.NS": 0
+ },
+ "peak": 100000.0,
+ "order": "SET MIX",
+ "off": null,
+ "year": null,
+ "last_date": "2026-12-24",
+ "last_close": {
+  "NIFTYBEES.NS": 288.5299987792969,
+  "GOLDBEES.NS": 102.80999755859375
+ },
+ "trades": [],
+ "history": [
+  [
+   "2026-12-24",
+   100000.0
+  ]
+ ]
+}
