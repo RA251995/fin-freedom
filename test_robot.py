@@ -17,8 +17,8 @@ def walk(n, seed, drift=.0004):
 
 class T(unittest.TestCase):
     def test_charges_by_hand(self):
-        self.assertAlmostEqual(r.charges(100000, "BUY", S), 15 + (3.07 + .1) * 1.18, 4)
-        self.assertAlmostEqual(r.charges(100000, "SELL", S), 1 + 15.34 + (3.07 + .1) * 1.18, 4)
+        self.assertAlmostEqual(r.charges(100000, "BUY", S), 23.6 + 15 + (3.07 + .1) * 1.18, 4)
+        self.assertAlmostEqual(r.charges(100000, "SELL", S), 23.6 + 1 + 23.6 + (3.07 + .1) * 1.18, 4)
     def test_future_prices_never_change_the_past(self):
         b = walk(900, 1); a, _ = r.simulate(b, S, "0", b[599]["date"])
         c = b[:600] + walk(300, 9)[1:]

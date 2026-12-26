@@ -95,7 +95,7 @@ def suspicious_days(bars, limit=0.20):
 def charges(value, side, s):
     """Every charge on one trade, in rupees."""
     levies = value * (s["exchange_charge_percent"] + s["sebi_charge_percent"]) / 100
-    total = levies * (1 + s["gst_on_charges_percent"] / 100)
+    total = s["brokerage_per_order_rupees_with_gst"] + levies * (1 + s["gst_on_charges_percent"] / 100)
     if side == "BUY":
         total += value * (s["stamp_duty_on_buys_percent"] + s["stt_tax_on_buys_percent"]) / 100
     else:

@@ -25,5 +25,7 @@
   "sebi_charge_percent": 0.0001,
   "stamp_duty_on_buys_percent": 0.015,
   "gst_on_charges_percent": 18,
-  "fixed_charge_per_sale_rupees": 15.34
+  "broker": "Upstox",
+  "brokerage_per_order_rupees_with_gst": 23.60,
+  "fixed_charge_per_sale_rupees": 23.60
 }

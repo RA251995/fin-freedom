@@ -74,7 +74,7 @@ On a Mac, open Terminal in the folder and type `python3 robot.py run`. You can r
 | Risk on each trade | 5% of the pot |
 | Overall loss limit | 15% |
 | Worse price on each trade | 0.10% |
-| Broker's commission | none, as at Zerodha for delivery trades |
+| Broker's charges | Upstox: ₹20 an order and ₹20 a sale, plus 18% GST |
 | Interest on unused cash | none |
 
 If you change the funds, first move that strategy's account file out of the folder. Charges are set for a share fund (ETF), so ordinary shares would need a higher tax rate.
@@ -103,5 +103,6 @@ Charges: https://www.zerodha.com/charges and https://support.zerodha.com/categor
 - The mix was the pick on the earlier years (July 2010 to 2018), where it passed. On the held-back years it just missed the pass mark, because its worst drop was 51% of buy and hold's.
 - The trend version passed on the held-back years but failed on the earlier ones, so its good result may be luck.
 - Gold rose unusually fast in the held-back years. Do not expect that to repeat.
+- These figures were made with Zerodha's charges. The robot now uses [Upstox's](https://upstox.com/brokerage-charges/), so running the tests again gives slightly different numbers.
 - Tax uses a guess of 30% for gold held up to a year, and ignores the yearly tax-free allowance, surcharge and cess.
 - These were run once with the rules already written down, but the 2019 onward prices had been seen in the first round.
