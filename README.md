@@ -62,3 +62,21 @@ If you change the fund, first move account.json out of the folder. Charges are s
 - Because I saw early held-back results before making these fixes, the period was not perfectly untouched. The settings themselves were still chosen only on the earlier years.
 
 Charges: https://www.zerodha.com/charges and https://support.zerodha.com/category/account-opening/charges-at-zerodha/articles/stt-etfs
+
+## Second round: strategies with smaller falls
+
+`python3 strategies.py` compares three simple ideas with buying and holding the Nifty 50 fund. The pass mark was set first: at least 80% of buy and hold's yearly return, with no more than half its worst drop. Figures are after charges, slippage and approximate tax. Idle cash is assumed to earn 4% a year.
+
+| January 2019 to 24 December 2026 | Per year | Worst drop |
+|---|---|---|
+| Buy and hold | 11.2% | 36.2% |
+| Mix: 50% Nifty, 25% gold, 25% cash, rebalanced yearly | 11.0% | 18.6% |
+| The same mix, holding each fund only while its trend is up | 9.7% | 8.0% |
+| Momentum: best 2 of 4 funds, monthly | 4.3% | 25.6% |
+| For comparison: half Nifty, half cash | 7.6% | 17.8% |
+
+- The mix was the pick on the earlier years (July 2010 to 2018), where it passed. On the held-back years it just missed the pass mark, because its worst drop was 51% of buy and hold's.
+- The trend version passed on the held-back years but failed on the earlier ones, so its good result may be luck.
+- Gold rose unusually fast in the held-back years. Do not expect that to repeat.
+- Tax uses a guess of 30% for gold held up to a year, and ignores the yearly tax-free allowance, surcharge and cess.
+- These were run once with the rules already written down, but the 2019 onward prices had been seen in the first round.
