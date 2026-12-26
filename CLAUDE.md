@@ -8,3 +8,4 @@
 - `strategy` in settings.json picks `yearly_mix` (current, account_mix.json) or `fifty_day` (account.json). Do not reset either account.
 - `strategies.py` compares monthly strategies. Its rules and pass mark were fixed before running.
 - Prices come from query1.finance.yahoo.com, which the cloud environment must allow.
+- `.github/workflows/robot.yml` runs the robot on weekdays and commits the account files to main, so pull before you push.

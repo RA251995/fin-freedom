@@ -17,6 +17,14 @@ The 25% limit is a guess, set after seeing the past results. With the old 15% li
 
 The results for the mix are under "Second round" near the end. The next sections describe the old 50-day rule, except "How to run it", which covers both.
 
+## Running on GitHub
+
+GitHub runs the robot every weekday at about 4:37 pm India time and saves the pretend account in this repository. It can start late. On market holidays nothing changes.
+
+To see a report, open **Actions**, then **Practice robot**, then the newest run. To stop the robot, press **Run workflow** there and choose **stop**. Choose **resume** to turn it back on. On a phone, use GitHub's website or app.
+
+If you also run the robot on your own computer, that copy keeps a separate account.
+
 ## The old 50-day rule: how it behaved
 
 The robot's settings were chosen using prices up to the end of 2018. The results below are for January 2019 to 24 December 2026, which was kept aside. Trading charges and a small allowance for getting a worse price are included. Income tax on gains is not.

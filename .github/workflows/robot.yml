@@ -1,0 +1,57 @@
+# Runs the practice robot (pretend money only) and saves its pretend account.
+name: Practice robot
+
+on:
+  schedule:
+    - cron: "7 11 * * 1-5" # 4:37 pm India time, Monday to Friday. GitHub may start late.
+  workflow_dispatch:
+    inputs:
+      command:
+        description: "run = update now, stop = STOP SWITCH, resume = turn back on"
+        type: choice
+        options: [run, stop, resume]
+        default: run
+
+permissions:
+  contents: write
+
+concurrency:
+  group: practice-robot
+  cancel-in-progress: false
+
+jobs:
+  robot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+
+      - name: Check the robot
+        run: python3 test_robot.py
+
+      - name: Run the robot
+        env:
+          COMMAND: ${{ inputs.command || 'run' }}
+        run: |
+          set -o pipefail
+          python3 robot.py "$COMMAND" 2>&1 | tee report.txt
+
+      - name: Show the report
+        if: always()
+        run: |
+          if [ -f report.txt ]; then
+            { echo '```'; cat report.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Save the pretend account
+        if: always()
+        run: |
+          git add account*.json
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update pretend account"
+          git pull --rebase origin main
+          git push origin HEAD:main
