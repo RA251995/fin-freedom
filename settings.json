@@ -1,0 +1,23 @@
+{
+  "symbol": "NIFTYBEES.NS",
+  "symbol_plain_name": "Nippon India Nifty 50 ETF on the NSE (one share is a small slice of India's 50 biggest companies)",
+  "starting_money_rupees": 100000,
+
+  "average_days": 50,
+  "stop_distance_in_typical_days": 12,
+  "risk_per_trade_percent": 5,
+  "most_of_pot_in_market_percent": 95,
+  "wait_days_after_stop_loss": 10,
+  "overall_loss_limit_percent": 15,
+
+  "test_on_past_from": "2019-01-01",
+
+  "slippage_percent": 0.10,
+  "stt_tax_on_buys_percent": 0.0,
+  "stt_tax_on_sales_percent": 0.001,
+  "exchange_charge_percent": 0.00307,
+  "sebi_charge_percent": 0.0001,
+  "stamp_duty_on_buys_percent": 0.015,
+  "gst_on_charges_percent": 18,
+  "fixed_charge_per_sale_rupees": 15.34
+}

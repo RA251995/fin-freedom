@@ -1,0 +1,22 @@
+{
+ "cash": 100000.0,
+ "shares": 0,
+ "stop_price": null,
+ "peak": 100000.0,
+ "order": {
+  "side": "BUY",
+  "gap": 20.808013916015625
+ },
+ "wait": 0,
+ "off": null,
+ "last_date": "2026-12-24",
+ "last_close": 288.5299987792969,
+ "trades": [],
+ "history": [
+  [
+   "2026-12-24",
+   100000.0
+  ]
+ ],
+ "symbol": "NIFTYBEES.NS"
+}

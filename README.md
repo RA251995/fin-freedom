@@ -1,0 +1,64 @@
+# Practice trading robot
+
+This robot trades with **pretend money only**. It cannot log in to a broker or place a real order.
+
+## How it behaved on past prices
+
+The robot's settings were chosen using prices up to the end of 2018. The results below are for January 2019 to 24 December 2026, which was kept aside. Trading charges and a small allowance for getting a worse price are included. Income tax on gains is not.
+
+| ₹1,00,000 in the Nifty 50 fund, NSE | Robot | Simply buying and holding |
+|---|---|---|
+| Ended at | ₹1,40,747 | ₹2,52,609 |
+| Per year | 4.4% | 12.3% |
+| Worst drop from a high point | 13.5% | 36.3% |
+
+**The robot did much worse than buying and holding.** Its worst drop was smaller, partly because it was out of the market about 40% of the time. It lost money on 35 of its 58 finished trades.
+
+The same rules on the BSE Sensex gave the robot 1.7% a year, against 8.6% for holding (dividends left out of both). The Sensex and Nifty move closely together, so this is a weak second check.
+
+Past results do not promise future profit. Most trading robots do not beat the market. Do not use this one with real money.
+
+## How it works
+
+1. **What it trades:** NIFTYBEES, a fund on the NSE that follows India's 50 biggest companies.
+2. **When it buys:** when the price closes above its average of the last 50 trading days.
+3. **When it sells:** when the price closes below that average.
+4. **How much it buys:** enough that reaching the stop-loss should cost about 5% of the pot, and never more than 95% of the pot. It buys less when prices are jumpy.
+5. **Stop-loss:** it sells if the price closes a set distance below what it paid. That distance is 12 times a typical day's move.
+6. **Overall loss limit:** if the pot falls 15% from its highest value, the robot sells and switches itself off until you turn it back on.
+7. **Stop switch:** you can stop it at any time.
+
+It decides after the market closes and trades at the next day's closing price. A sudden fall can therefore cost more than these limits.
+
+## How to run it on Windows
+
+1. Install Python from python.org (free).
+2. Unzip the whole folder.
+3. After 4 pm India time, double-click **1 Run robot**. It shows the pretend account and what the robot will do next. If you miss days, it catches up next time.
+4. Double-click **2 STOP robot** to stop it, and **3 Turn robot back on** to restart it.
+5. **4 Test on past prices** repeats the NSE test above.
+
+On a Mac, open Terminal in the folder and type `python3 robot.py run`. You can replace `run` with `stop`, `resume` or `backtest`.
+
+## My guesses, which you can change in settings.json
+
+| Guess | Value |
+|---|---|
+| Fund | NIFTYBEES on the NSE |
+| Pretend pot | ₹1,00,000 |
+| Risk on each trade | 5% of the pot |
+| Overall loss limit | 15% |
+| Worse price on each trade | 0.10% |
+| Broker's commission | none, as at Zerodha for delivery trades |
+| Interest on unused cash | none |
+
+If you change the fund, first move account.json out of the folder. Charges are set for a share fund (ETF), so ordinary shares would need a higher tax rate.
+
+## Things to know about the test
+
+- Prices come from Yahoo Finance, which needs no sign-in. It is an unofficial source and has mistakes.
+- The first test run was spoiled by two days of wrong prices in December 2019. The daily opening, high and low prices were also unreliable. I repaired those two days and changed the robot to use closing prices only.
+- I then corrected the trading tax to the lower rate for share funds. That raised the robot's held-back result from 2.9% to 4.4% a year.
+- Because I saw early held-back results before making these fixes, the period was not perfectly untouched. The settings themselves were still chosen only on the earlier years.
+
+Charges: https://www.zerodha.com/charges and https://support.zerodha.com/category/account-opening/charges-at-zerodha/articles/stt-etfs
