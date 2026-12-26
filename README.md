@@ -23,6 +23,8 @@ GitHub runs the robot every weekday at about 4:37 pm India time and saves the pr
 
 To see a report, open **Actions**, then **Practice robot**, then the newest run. To stop the robot, press **Run workflow** there and choose **stop**. Choose **resume** to turn it back on. On a phone, use GitHub's website or app.
 
+**Alerts:** GitHub opens an issue assigned to you when the robot trades, is switched on or off, or fails to finish a run. Whether that reaches you by email or phone depends on your GitHub notification settings. Close the issue once you have read it. Choose **test-alert** under **Run workflow** to try it.
+
 If you also run the robot on your own computer, that copy keeps a separate account.
 
 ## The old 50-day rule: how it behaved

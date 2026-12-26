@@ -7,13 +7,14 @@ on:
   workflow_dispatch:
     inputs:
       command:
-        description: "run = update now, stop = STOP SWITCH, resume = turn back on"
+        description: "run = update now, stop = STOP SWITCH, resume = turn back on, test-alert = send a test alert"
         type: choice
-        options: [run, stop, resume]
+        options: [run, stop, resume, test-alert]
         default: run
 
 permissions:
   contents: write
+  issues: write # alerts are GitHub issues assigned to the owner
 
 concurrency:
   group: practice-robot
@@ -36,6 +37,9 @@ jobs:
           COMMAND: ${{ inputs.command || 'run' }}
         run: |
           set -o pipefail
+          mkdir -p "$RUNNER_TEMP/before"
+          cp account*.json "$RUNNER_TEMP/before/"
+          [ "$COMMAND" = "test-alert" ] && exit 0
           python3 robot.py "$COMMAND" 2>&1 | tee report.txt
 
       - name: Show the report
@@ -55,3 +59,38 @@ jobs:
           git commit -m "Update pretend account"
           git pull --rebase origin main
           git push origin HEAD:main
+
+      - name: Send an alert if something happened
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMAND: ${{ inputs.command || 'run' }}
+          OUTCOME: ${{ job.status }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          send() { # title, message file
+            printf '\n[See the full report](%s)\n' "$RUN_URL" >> "$2"
+            gh issue create --title "$1" --body-file "$2" --assignee "$GITHUB_REPOSITORY_OWNER"
+          }
+          if [ "$COMMAND" = "test-alert" ]; then
+            echo "This is a test. Real alerts look like this." > test.txt
+            send "Test alert from the practice robot" test.txt
+          fi
+          if [ -d "$RUNNER_TEMP/before" ]; then
+            python3 alerts.py "$RUNNER_TEMP/before" > alert.txt
+            if [ -s alert.txt ]; then
+              tail -n +3 alert.txt > message.txt
+              send "$(head -n 1 alert.txt)" message.txt
+            fi
+          fi
+          if [ "$OUTCOME" != "success" ]; then
+            title="Robot could not finish its run"
+            echo "Something went wrong, such as prices being unavailable. The robot tries again on the next weekday." > failed.txt
+            open=$(gh issue list --state open --json number,title --jq "map(select(.title == \"$title\"))[0].number // empty")
+            if [ -n "$open" ]; then
+              echo "It happened again: $RUN_URL" > failed.txt
+              gh issue comment "$open" --body-file failed.txt
+            else
+              send "$title" failed.txt
+            fi
+          fi

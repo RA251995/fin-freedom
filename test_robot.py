@@ -1,4 +1,5 @@
 import datetime as dt, json, random, unittest
+import alerts
 import robot as r
 
 S = json.load(open(r.SETTINGS))
@@ -105,5 +106,19 @@ class Mix(unittest.TestCase):
         split.append(("2021-12-01", dict(split[-1][1])))
         r.mix_catch_up(one, split, dict(S, mix_cash_interest_yearly_percent=0))
         self.assertAlmostEqual(one["history"][-1][1], w, delta=w * .001)
+
+class Alerts(unittest.TestCase):
+    def test_only_trades_and_switches_alert(self):
+        days = mix_days(6, lambda k: 100., lambda k: 40.); a = r.new_mix_account(S)
+        def step(n):
+            old = json.loads(json.dumps(a)); r.mix_catch_up(a, days[:n], S); return alerts.changes(old, a)
+        self.assertIsNone(step(1))
+        title, text = step(2)
+        self.assertEqual(title, "Robot made 2 pretend trades"); self.assertIn("about Rs 49,", text)
+        self.assertIsNone(step(3))
+        off = dict(a, off="you pressed the stop switch", order="SELL ALL")
+        self.assertEqual(alerts.changes(a, off)[0], "Robot switched OFF")
+        self.assertIn("sell everything", alerts.changes(a, off)[1])
+        self.assertEqual(alerts.changes(off, a)[0], "Robot switched back ON")
 
 unittest.main()
