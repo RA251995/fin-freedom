@@ -19,7 +19,7 @@ The results for the mix are under "Second round" near the end. The next sections
 
 ## Running on GitHub
 
-GitHub runs the robot every weekday at about 4:37 pm India time and saves the pretend account in this repository. It can start late. On market holidays nothing changes.
+GitHub runs the robot every weekday at about 4:37 pm India time and saves the pretend account in this repository. It can start late, so a backup run follows at about 7:53 pm; it does nothing if the first one worked. On market holidays nothing changes.
 
 To see a report, open **Actions**, then **Practice robot**, then the newest run. To stop the robot, press **Run workflow** there and choose **stop**. Choose **resume** to turn it back on. On a phone, use GitHub's website or app.
 

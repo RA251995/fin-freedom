@@ -4,6 +4,7 @@ name: Practice robot
 on:
   schedule:
     - cron: "7 11 * * 1-5" # 4:37 pm India time, Monday to Friday. GitHub may start late.
+    - cron: "23 14 * * 1-5" # 7:53 pm backup, because GitHub sometimes skips a run. Harmless if the first one ran.
   workflow_dispatch:
     inputs:
       command:
