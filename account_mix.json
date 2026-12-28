@@ -3,25 +3,48 @@
   "NIFTYBEES.NS": 50,
   "GOLDBEES.NS": 25
  },
- "cash": 100000.0,
+ "cash": 25396.862769416413,
  "held": {
-  "NIFTYBEES.NS": 0,
-  "GOLDBEES.NS": 0
+  "NIFTYBEES.NS": 172,
+  "GOLDBEES.NS": 243
  },
  "peak": 100000.0,
- "order": "SET MIX",
+ "order": null,
  "off": null,
- "year": null,
- "last_date": "2026-12-24",
+ "year": "2026",
+ "last_date": "2026-12-28",
  "last_close": {
-  "NIFTYBEES.NS": 288.5299987792969,
-  "GOLDBEES.NS": 102.80999755859375
+  "NIFTYBEES.NS": 288.94000244140625,
+  "GOLDBEES.NS": 102.11000061035156
  },
- "trades": [],
+ "trades": [
+  {
+   "date": "2026-12-28",
+   "side": "BUY",
+   "fund": "NIFTYBEES.NS",
+   "shares": 172,
+   "price": 289.22894244384764,
+   "charges": 32.92295714027266,
+   "why": "first purchase"
+  },
+  {
+   "date": "2026-12-28",
+   "side": "BUY",
+   "fund": "GOLDBEES.NS",
+   "shares": 243,
+   "price": 102.2121106109619,
+   "charges": 28.254704560681375,
+   "why": "first purchase"
+  }
+ ],
  "history": [
   [
    "2026-12-24",
    100000.0
+  ],
+  [
+   "2026-12-28",
+   99907.27
   ]
  ]
 }
