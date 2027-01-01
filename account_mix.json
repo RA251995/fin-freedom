@@ -3,7 +3,7 @@
   "NIFTYBEES.NS": 50,
   "GOLDBEES.NS": 25
  },
- "cash": 25402.317608771315,
+ "cash": 25405.045467787586,
  "held": {
   "NIFTYBEES.NS": 172,
   "GOLDBEES.NS": 243
@@ -12,10 +12,10 @@
  "order": null,
  "off": null,
  "year": "2026",
- "last_date": "2026-12-30",
+ "last_date": "2026-12-31",
  "last_close": {
-  "NIFTYBEES.NS": 285.989990234375,
-  "GOLDBEES.NS": 101.05000305175781
+  "NIFTYBEES.NS": 288.05999755859375,
+  "GOLDBEES.NS": 101.44000244140625
  },
  "trades": [
   {
@@ -53,6 +53,10 @@
   [
    "2026-12-30",
    99147.75
+  ],
+  [
+   "2026-12-31",
+   99601.29
   ]
  ]
 }
